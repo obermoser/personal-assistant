@@ -1,0 +1,52 @@
+{
+  // --- TypeScript 7 (native preview / tsgo) ---
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/typescript",
+  "typescript.experimental.useTsgo": true,
+
+  // NodeNext module resolution requires explicit .js extensions in relative imports
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.preferences.importModuleSpecifierEnding": "js",
+  "typescript.updateImportsOnFileMove.enabled": "always",
+
+  // --- Formatting & linting via Biome ---
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports.biome": "explicit",
+    "quickfix.biome": "explicit"
+  },
+  "[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[json]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
+  "prettier.enable": false,
+  "eslint.enable": false,
+
+  // --- Editor ---
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+
+  // --- Files & search ---
+  "files.associations": {
+    ".env*": "dotenv"
+  },
+  "files.exclude": {
+    "**/node_modules": true
+  },
+  "search.exclude": {
+    "dist": true,
+    "package-lock.json": true,
+    "skills-lock.json": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json, pnpm-workspace.yaml, tsconfig.json, biome.json, skills-lock.json",
+    "AGENTS.md": "CLAUDE.md",
+    ".gitignore": ".dockerignore",
+    ".env": ".env.*, .neon"
+  }
+}

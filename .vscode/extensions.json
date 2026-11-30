@@ -1,0 +1,21 @@
+{
+  "recommendations": [
+    // TypeScript 7 (native/tsgo) language service – the project uses typescript@7
+    "typescriptteam.native-preview",
+    // Formatter + linter (configured in biome.json)
+    "biomejs.biome",
+    // Inline errors and readable TypeScript diagnostics
+    "usernamehw.errorlens",
+    "yoavbls.pretty-ts-errors",
+    // .env syntax highlighting
+    "mikestead.dotenv",
+    "anthropic.claude-code"
+  ],
+  "unwantedRecommendations": [
+    // Biome replaces these – avoid conflicting formatters/linters
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "rvest.vs-code-prettier-eslint",
+    "oxc.oxc-vscode"
+  ]
+}

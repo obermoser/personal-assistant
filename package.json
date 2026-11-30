@@ -5,7 +5,12 @@
     "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "set-webhook": "tsx --env-file-if-exists=.env src/scripts/set-webhook.ts"
+    "set-webhook": "tsx --env-file-if-exists=.env src/scripts/set-webhook.ts",
+    "lint": "biome lint",
+    "format": "biome format --write",
+    "check": "biome check",
+    "check:fix": "biome check --write",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.129",
@@ -16,6 +21,7 @@
     "hono": "^4.13.16"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@hono/cli": "^1.0.0-rc.9",
     "@types/node": "^26.1.1",
     "tsx": "^4.23.0",
