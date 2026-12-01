@@ -1,10 +1,14 @@
 import { google } from '@ai-sdk/google'
 import { logger, webhooks } from '@trigger.dev/sdk'
 import { chat, defaultStorage } from '@trigger.dev/sdk/ai'
-import { generateText } from 'ai'
+import { generateText, isStepCount } from 'ai'
+import { buildAssistantInstructions } from './assistant-instructions.js'
+import { getWebTools } from './web-tools.js'
 
-// Cheap, fast Gemini model for chat replies.
-const model = google('gemini-3.5-flash-lite')
+// Chat replies: newest Flash, reliable at multi-step tool use (web lookups) at a moderate price.
+const model = google('gemini-3.8-flash')
+// Background conversation summaries (compaction) need no tools, so use the cheapest model.
+const summaryModel = google('gemini-3.5-flash-lite')
 
 // Telegram caps a single message at 4096 characters.
 const TELEGRAM_MAX_MESSAGE_LENGTH = 4096
@@ -122,15 +126,20 @@ export const telegramAgent = chat.agent({
   // (UIMessages + compaction state) as a snapshot in Trigger.dev's object storage, and loads it
   // back when a new run boots for the same chat. This is the default; set explicitly for clarity.
   storage: defaultStorage,
-  system:
-    'You are a helpful personal assistant chatting via Telegram. Keep replies concise and use plain text.',
+  // Declared here (not only on streamText) so tool results survive history re-conversion on later turns.
+  // Resolved per turn; empty (no lookups) when FIRECRAWL_API_KEY is missing.
+  tools: () => getWebTools(),
+  // The system prompt carries today's date, so it is rebuilt every turn instead of being static.
+  onTurnStart: async () => {
+    chat.prompt.set(buildAssistantInstructions())
+  },
   // Telegram chats never "end", so cap the context: once it grows large, summarise it. The summary
   // is persisted in the transcript's state, so later runs start from it instead of the full history.
   compaction: {
     shouldCompact: ({ totalTokens }) => (totalTokens ?? 0) > 50_000,
     summarize: async ({ messages }) => {
       const { text } = await generateText({
-        model,
+        model: summaryModel,
         messages: [
           ...messages,
           {
@@ -146,7 +155,15 @@ export const telegramAgent = chat.agent({
   },
   // Stay warm briefly for quick follow-ups, then suspend (no compute) until the next message.
   idleTimeoutInSeconds: 30,
-  run: async ({ messages, signal, streamText }) =>
+  run: async ({ messages, tools, signal, streamText }) =>
     // Use the streamText from the run argument: it carries the system prompt and compaction.
-    streamText({ model, messages, abortSignal: signal, maxOutputTokens: 1024 }),
+    streamText({
+      model,
+      messages,
+      tools,
+      // Room for a lookup chain (discover source -> read contract -> query -> answer) plus a fallback.
+      stopWhen: isStepCount(10),
+      abortSignal: signal,
+      maxOutputTokens: 1024,
+    }),
 })
