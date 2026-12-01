@@ -17,4 +17,11 @@ export default defineConfig({
     },
   },
   dirs: ['./src/trigger'],
+  build: {
+    // firecrawl-aisdk lazily imports just-bash (only for its sandbox tools, which we don't use).
+    // Bundled, its native optional deps (node-liblzma, @mongodb-js/zstd) are auto-detected as
+    // required externals and fail to compile in the image (no pkg-config). Kept external, they
+    // stay optional dependencies of just-bash and npm simply skips them.
+    external: ['just-bash'],
+  },
 })
