@@ -1,7 +1,7 @@
 import { logger, task, wait } from '@trigger.dev/sdk'
 
 export const helloWorldTask = task({
-  id: 'hello-world',
+  id: 'hello-world-test',
   maxDuration: 300,
   run: async (payload: { name?: string }, { ctx }) => {
     logger.log('Hello, world!', { payload, ctx })
